@@ -393,6 +393,14 @@
         <item name="colorPrimary">@color/accent_teal</item>
     </style>
 
+    <style name="ThemeOverlay.Sagittarius.Dialog.Chainsaw" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">#171111</item>
+        <item name="colorOnSurface">#F4F0E8</item>
+        <item name="colorPrimary">#D32F2F</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:colorBackground">#171111</item>
+    </style>
+
     <style name="ThemeOverlay.Sagittarius.Dialog.Light" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorSurface">#FFFFFF</item>
         <item name="colorOnSurface">#172033</item>
@@ -439,7 +447,7 @@
         <item name="android:navigationBarColor">#0A0909</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Sagittarius.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Sagittarius.Dialog.Chainsaw</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
         <item name="blTextPrimary">#F4F0E8</item>

@@ -78,11 +78,4 @@
             android:orientation="horizontal" />
     </HorizontalScrollView>
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="@string/category_optional_hint"
-        android:textColor="?attr/blTextTertiary"
-        android:textSize="11sp" />
 </LinearLayout>

@@ -50,13 +50,14 @@ class CsmBackdropView(context: Context) : View(context) {
     private var grainTile: Bitmap? = null
 
     private fun buildGrain(): Bitmap {
+        // 纸纹颗粒：极低对比度、单色微亮噪点（旧版 18~40 alpha 且黑白随机，平铺后像彩色电视雪花）
         val size = 64
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val rnd = java.util.Random(7)
         val pixels = IntArray(size * size)
         for (i in pixels.indices) {
-            val v = rnd.nextInt(255)
-            pixels[i] = Color.argb(18 + rnd.nextInt(22), v, v, v)
+            val v = 232 + rnd.nextInt(24)
+            pixels[i] = Color.argb(rnd.nextInt(5), v, v, v)
         }
         bmp.setPixels(pixels, 0, size, 0, 0, size, size)
         return bmp
@@ -150,10 +151,10 @@ class CsmBackdropView(context: Context) : View(context) {
         band2.lineTo(-w * 0.15f, h * 0.90f)
         band2.close()
         c.drawPath(band2, softPaint)
-        // 纸纹颗粒：用 64px 噪点贴图平铺，避免 0.5 缩放后变成色块
+        // 纸纹颗粒：极低对比度细噪点，直接 1:1 逐像素绘制（避免 tile 放大成色块/雪花）
         val grain = grainTile ?: buildGrain().also { grainTile = it }
-        val gp = Paint(Paint.ANTI_ALIAS_FLAG)
-        gp.alpha = 34
+        val gp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        gp.alpha = 8
         var gy = 0f
         while (gy < h) {
             var gx = 0f
