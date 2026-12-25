@@ -55,6 +55,7 @@ class SagittariusApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ThemeManager.init(this)
+        com.dsha.sagittarius.csm.Chainsaw.init(this)
         com.dsha.sagittarius.ui.ButtonAccentManager.init(this)
         com.dsha.sagittarius.ui.DateConsoleStyleManager.init(this)
         com.dsha.sagittarius.ui.ChartLockManager.init(this)

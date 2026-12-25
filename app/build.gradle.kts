@@ -43,6 +43,19 @@ android {
         }
     }
 
+    flavorDimensions += "edition"
+    productFlavors {
+        create("standard") {
+            dimension = "edition"
+            resValue("string", "app_name", "Sagittarius")
+        }
+        create("chainsaw") {
+            dimension = "edition"
+            applicationIdSuffix = ".chainsaw"
+            resValue("string", "app_name", "Sagittarius Chainsaw")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

@@ -68,6 +68,7 @@ class MainActivity : ThemedActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setupChainsawFx(savedInstanceState)
         repository = (application as SagittariusApp).repository
 
         setupTabs(savedInstanceState)
@@ -114,6 +115,128 @@ class MainActivity : ThemedActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    // ===================== 彩蛋主题：电锯人（Chainsaw Man） =====================
+
+    private var csmBackdrop: com.dsha.sagittarius.csm.CsmBackdropView? = null
+    private var csmNav: com.dsha.sagittarius.csm.CsmNavBladeView? = null
+    private var csmFab: com.dsha.sagittarius.csm.CsmChainsawFab? = null
+
+    private fun setupChainsawFx(savedInstanceState: Bundle?) {
+        if (!com.dsha.sagittarius.theme.ThemeManager.isChainsaw) return
+        // 1) 全屏氛围底图（全局唯一一份，垫在最底层）
+        val backdrop = com.dsha.sagittarius.csm.CsmBackdropView(this)
+        backdrop.elevation = -10f
+        binding.root.addView(backdrop, 0, android.view.ViewGroup.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        csmBackdrop = backdrop
+
+        // 2) 底部导航：锯齿滑块
+        val nav = com.dsha.sagittarius.csm.CsmNavBladeView(this)
+        binding.bottomBar.addView(
+            nav,
+            android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                (66f * resources.displayMetrics.density).toInt()
+            )
+        )
+        csmNav = nav
+        binding.bottomBar.post { updateCsmNav(selectedTab, false) }
+
+        // 3) AI 入口：锯片 FAB
+        val parent = binding.fabAgent.parent as? android.view.ViewGroup
+        if (parent != null) {
+            val old = binding.fabAgent
+            val idx = parent.indexOfChild(old)
+            val lp = old.layoutParams
+            parent.removeView(old)
+            val fab = com.dsha.sagittarius.csm.CsmChainsawFab(this)
+            fab.listener = object : com.dsha.sagittarius.csm.CsmChainsawFab.Listener {
+                override fun onClick() { openAgent() }
+                override fun onLongPress() { openAgent(voice = true) }
+            }
+            parent.addView(fab, idx, lp)
+            csmFab = fab
+        }
+
+        // 4) 冷启动开场：電鋸、起動
+        if (savedInstanceState == null && !csmSplashShown) {
+            csmSplashShown = true
+            val overlay = com.dsha.sagittarius.csm.CsmSplashOverlay(this)
+            val decor = window.decorView as? android.view.ViewGroup
+            if (decor != null) {
+                decor.addView(
+                    overlay,
+                    android.view.ViewGroup.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+                )
+                overlay.onFinished = {
+                    overlay.animate().alpha(0f).setDuration(240L).withEndAction {
+                        decor.removeView(overlay)
+                    }.start()
+                }
+                overlay.post { overlay.start() }
+            }
+        }
+    }
+
+    /** 选中 Tab 变化时，让锯片滑到新位置并加速旋转。 */
+    private fun updateCsmNav(index: Int, animate: Boolean) {
+        val nav = csmNav ?: return
+        if (nav.width == 0 || binding.bottomBar.width == 0) return
+        val page = pagesFor(currentMode).getOrElse(index) { return }
+        val view = when (page) {
+            PageKind.ADD -> binding.tabAdd
+            PageKind.HISTORY -> binding.tabHistory
+            PageKind.BUDGET -> binding.tabBudget
+            PageKind.STATS -> binding.tabStats
+            PageKind.DIET_ADD -> binding.tabDietAdd
+            PageKind.DIET_HISTORY -> binding.tabDietHistory
+            PageKind.NUTRITION -> binding.tabNutrition
+            PageKind.WEATHER -> binding.tabWeather
+            PageKind.SETTINGS -> binding.tabSettings
+        }
+        val loc = IntArray(2)
+        val navLoc = IntArray(2)
+        view.getLocationInWindow(loc)
+        nav.getLocationInWindow(navLoc)
+        val cx = loc[0] - navLoc[0] + view.width / 2f
+        val cy = loc[1] - navLoc[1] + view.height * 0.42f
+        val r = 15f * resources.displayMetrics.density
+        if (animate) nav.animateTo(cx, cy, r) else nav.snapTo(cx, cy, r)
+    }
+
+    /** 记成功时调用：电锯斩击爆发。 */
+    fun playCsmSlash() {
+        if (!com.dsha.sagittarius.theme.ThemeManager.isChainsaw) return
+        val decor = window.decorView as? android.view.ViewGroup ?: return
+        val burst = com.dsha.sagittarius.csm.CsmSlashBurst(this)
+        decor.addView(
+            burst,
+            android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        burst.post {
+            burst.burstCenter()
+            burst.postDelayed({ decor.removeView(burst) }, 1200L)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        csmBackdrop?.setFrozen(false)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        csmBackdrop?.setFrozen(true)
+    }
+
     private fun setupTabs(savedInstanceState: Bundle?) {
         val tabs = listOf(
             binding.tabAdd to PageKind.ADD,
@@ -140,6 +263,7 @@ class MainActivity : ThemedActivity() {
                 override fun onPageSelected(position: Int) {
                     selectedTab = position
                     updateTabSelection()
+                    if (com.dsha.sagittarius.theme.ThemeManager.isChainsaw) updateCsmNav(position, true)
                 }
             }
         )
@@ -459,6 +583,7 @@ class MainActivity : ThemedActivity() {
     private fun canDrawOverlays(): Boolean = Settings.canDrawOverlays(this)
 
     companion object {
+        private var csmSplashShown = false
         const val EXTRA_SHOW_FLOATING = "com.dsha.sagittarius.extra.SHOW_FLOATING"
         const val EXTRA_TAB = "com.dsha.sagittarius.extra.TAB"
         const val EXTRA_TAB_NAME = "com.dsha.sagittarius.extra.TAB_NAME"

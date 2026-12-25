@@ -38,6 +38,9 @@ abstract class ThemedActivity : AppCompatActivity() {
     /** 子类可强制固定主题（例如 Agent 页始终墨水黑）。 */
     protected open fun themeResFor(mode: ThemeMode): Int = mode.themeRes
 
+    /** 电锯人彩蛋主题。 */
+    protected val isCsm: Boolean get() = appliedMode == ThemeMode.CHAINSAW
+
     /** Agent 页不随全局主题重建。 */
     protected open fun followsThemeChanges(): Boolean = true
 

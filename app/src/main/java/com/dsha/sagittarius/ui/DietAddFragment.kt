@@ -178,6 +178,7 @@ class DietAddFragment : Fragment() {
             pending.clear()
             refresh()
             Haptics.tap(binding.btnSaveDiet)
+            (activity as? MainActivity)?.playCsmSlash()
             Toast.makeText(requireContext(), R.string.expense_saved, Toast.LENGTH_SHORT).show()
         }
     }

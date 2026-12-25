@@ -27,7 +27,8 @@ enum class ThemeMode(
     LIGHT("light", R.style.Theme_Sagittarius_Light),
     BLACK("black", R.style.Theme_Sagittarius_Black),
     GLASS("glass", R.style.Theme_Sagittarius_Glass),
-    INS("ins", R.style.Theme_Sagittarius_Ins);
+    INS("ins", R.style.Theme_Sagittarius_Ins),
+    CHAINSAW("chainsaw", R.style.Theme_Sagittarius_Chainsaw);
 
     companion object {
         fun fromStorage(value: String?): ThemeMode =
@@ -55,6 +56,9 @@ object ThemeManager {
     val current: ThemeMode get() = _mode.value
     val isLight: Boolean get() = current == ThemeMode.LIGHT || current == ThemeMode.INS
     val isGlass: Boolean get() = current == ThemeMode.GLASS
+
+    /** 彩蛋主题：电锯人。 */
+    val isChainsaw: Boolean get() = current == ThemeMode.CHAINSAW
 
     /**
      * 改名兼容：同包内旧 DataStore 文件存在而新文件不存在时，复制一次。

@@ -160,7 +160,7 @@
 <string name="amount_hint">0.00</string>
 <string name="amount_label">金额（元）</string>
 <string name="amount_plain">金额</string>
-<string name="app_name">Sagittarius</string>
+
 <string name="app_version">Sagittarius %1$s</string>
 <string name="back">返回</string>
 <string name="budget_amount_label">预算金额（元）</string>

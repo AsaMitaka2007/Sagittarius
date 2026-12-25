@@ -153,6 +153,20 @@ class SettingsFragment : Fragment() {
             binding.themeContainer.addView(chip, params)
         }
         updateThemeChips(ThemeManager.current)
+        // CSM 彩蛋入口：连续点击「系统设置」标题 5 次进入/退出电锯人主题
+        var csmTaps = 0
+        var csmTapAt = 0L
+        binding.titleView.setOnClickListener {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - csmTapAt > 1800L) csmTaps = 0
+            csmTapAt = now
+            csmTaps++
+            if (csmTaps >= 5) {
+                csmTaps = 0
+                val next = if (ThemeManager.current == ThemeMode.CHAINSAW) ThemeMode.BLACK else ThemeMode.CHAINSAW
+                ThemeManager.setMode(requireContext(), next)
+            }
+        }
     }
 
     private fun observeTheme() {

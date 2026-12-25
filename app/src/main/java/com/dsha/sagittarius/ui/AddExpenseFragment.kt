@@ -383,6 +383,7 @@ class AddExpenseFragment : Fragment() {
             binding.bubbleAmount.hideKeyboard()
             updateSaveState()
             Haptics.tap(binding.btnSave)
+            (activity as? MainActivity)?.playCsmSlash()
             Toast.makeText(requireContext(), R.string.expense_saved, Toast.LENGTH_SHORT).show()
         }
     }
