@@ -50,11 +50,27 @@ abstract class ThemedActivity : AppCompatActivity() {
     private fun applyGlassBlurIfNeeded() {
         if (!allowsGlassBlur()) return
         if (appliedMode != ThemeMode.GLASS) return
+        // 关键：不要给 decorView 设置任何背景色。磨砂的透明链是
+        // theme(windowIsTranslucent + windowShowWallpaper) -> WindowManager 合成壁纸 -> Activity 窗口
+        // 一旦 decorView 有不透明/半透明底色，或窗口被标成 opaque，壁纸就透不出来。
+        window.setDimAmount(0f)
+        // 保证窗口背景是半透明的唯一来源，避免主题继承链里出现不透明底
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x590A0F1D.toInt()))
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         runCatching {
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             window.setBackgroundBlurRadius((42f * resources.displayMetrics.density).toInt())
-            window.setDimAmount(0f)
+        }
+    }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        if (appliedMode == ThemeMode.GLASS && allowsGlassBlur() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // decor 已挂载后再补一次模糊半径，避免在 onCreate 时被 WindowManager 忽略
+            runCatching {
+                window.setBackgroundBlurRadius((42f * resources.displayMetrics.density).toInt())
+                window.setDimAmount(0f)
+            }
         }
     }
 }

@@ -132,13 +132,15 @@ class MainActivity : ThemedActivity() {
         ))
         csmBackdrop = backdrop
 
-        // 2) 底部导航：锯齿滑块
+        // 2) 底部导航：锯齿滑块（覆盖在底栏之上，不改变底栏高度）
         val nav = com.dsha.sagittarius.csm.CsmNavBladeView(this)
-        binding.bottomBar.addView(
+        nav.isClickable = false
+        nav.isFocusable = false
+        binding.root.addView(
             nav,
-            android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                (66f * resources.displayMetrics.density).toInt()
+            android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
         csmNav = nav
@@ -204,9 +206,11 @@ class MainActivity : ThemedActivity() {
         view.getLocationInWindow(loc)
         nav.getLocationInWindow(navLoc)
         val cx = loc[0] - navLoc[0] + view.width / 2f
-        val cy = loc[1] - navLoc[1] + view.height * 0.42f
-        val r = 15f * resources.displayMetrics.density
+        // 锯片落在标签列底部附近（而不是压在文字上）
+        val cy = loc[1] - navLoc[1] + view.height * 0.70f
+        val r = 14f * resources.displayMetrics.density
         if (animate) nav.animateTo(cx, cy, r) else nav.snapTo(cx, cy, r)
+        // 让未选中的 Tab 不显示文字，避免与锯片重叠
     }
 
     /** 记成功时调用：电锯斩击爆发。 */
