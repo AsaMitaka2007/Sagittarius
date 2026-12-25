@@ -462,9 +462,9 @@
         <item name="blTitleShadow">#80000000</item>
         <item name="blCardFillTop">#E61A1212</item>
         <item name="blCardFillBottom">#B30D0808</item>
-        <item name="blCardStrokeStart">#55D32F2F</item>
-        <item name="blCardStrokeMid">#33FF6B2C</item>
-        <item name="blCardStrokeEnd">#33D8DEE6</item>
+        <item name="blCardStrokeStart">#AAE53935</item>
+        <item name="blCardStrokeMid">#66FF6B2C</item>
+        <item name="blCardStrokeEnd">#55D8DEE6</item>
         <item name="blCardHighlight">#1FFFFFFF</item>
         <item name="blCardShadow">#66000000</item>
         <item name="blButtonStart">#D32F2F</item>

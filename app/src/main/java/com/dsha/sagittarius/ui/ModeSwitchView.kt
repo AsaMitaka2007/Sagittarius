@@ -43,10 +43,16 @@ class ModeSwitchView @JvmOverloads constructor(
 
     private fun apply(view: TextView, selected: Boolean) {
         val accent = ButtonAccentManager.current
+        val csm = com.dsha.sagittarius.theme.ThemeManager.isChainsaw
+        val colors = if (csm) intArrayOf(
+            com.dsha.sagittarius.csm.CsmPalette.BLOOD,
+            com.dsha.sagittarius.csm.CsmPalette.EMBER,
+            com.dsha.sagittarius.csm.CsmPalette.BLOOD_DEEP
+        ) else accent.colors
         view.background = if (selected) {
             GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                accent.colors
+                colors
             ).apply { cornerRadius = dp(15f).toFloat() }
         } else {
             null
@@ -63,10 +69,16 @@ class ModeSwitchView @JvmOverloads constructor(
         isFocusable = true
         val accent = ButtonAccentManager.current
         setTextColor(ColorStateList.valueOf(if (selected) accent.textColor else tokens.textSecondary))
+        val csm = com.dsha.sagittarius.theme.ThemeManager.isChainsaw
+        val colors = if (csm) intArrayOf(
+            com.dsha.sagittarius.csm.CsmPalette.BLOOD,
+            com.dsha.sagittarius.csm.CsmPalette.EMBER,
+            com.dsha.sagittarius.csm.CsmPalette.BLOOD_DEEP
+        ) else accent.colors
         background = if (selected) {
             GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                accent.colors
+                colors
             ).apply { cornerRadius = dp(15f).toFloat() }
         } else {
             null

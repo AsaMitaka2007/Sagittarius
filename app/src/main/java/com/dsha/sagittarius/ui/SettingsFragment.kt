@@ -138,6 +138,8 @@ class SettingsFragment : Fragment() {
             ThemeMode.INS to R.string.theme_ins
         )
         ThemeMode.entries.forEach { mode ->
+            // 彩蛋主题（CHAINSAW）不在主题选择里露出，走 5 连点标题进入
+            if (mode == ThemeMode.CHAINSAW) return@forEach
             val chip = GlassChipView(requireContext()).apply {
                 text = getString(labels.getValue(mode))
                 setOnClickListener {

@@ -76,8 +76,13 @@ object ButtonAccentManager {
     private val insStyle = ButtonAccentStyle(
         "caramel", "焦糖", Color.parseColor("#C58A66"), Color.parseColor("#B87A8E")
     )
+    /** 电锯人彩蛋主题：主按钮固定血/火色，不跟随用户按钮颜色。 */
+    private val csmStyle = ButtonAccentStyle(
+        "chainsaw", "电锯", Color.parseColor("#D32F2F"), Color.parseColor("#FF6B2C")
+    )
     val current: ButtonAccentStyle
         get() = when {
+            ThemeManager.current == ThemeMode.CHAINSAW -> csmStyle
             ThemeManager.current == ThemeMode.BLACK -> inkStyle
             ThemeManager.current == ThemeMode.INS && _style.value.id == "aurora" -> insStyle
             else -> _style.value

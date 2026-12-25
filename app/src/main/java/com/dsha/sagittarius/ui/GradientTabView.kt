@@ -34,7 +34,12 @@ class GradientTabView @JvmOverloads constructor(
     private var label: String = ""
     private var icon: Drawable? = null
     private val accent = ButtonAccentManager.current
-    private val shaderColors = intArrayOf(
+    private val shaderColors = if (com.dsha.sagittarius.theme.ThemeManager.isChainsaw) intArrayOf(
+        com.dsha.sagittarius.csm.CsmPalette.BLOOD,
+        com.dsha.sagittarius.csm.CsmPalette.EMBER,
+        com.dsha.sagittarius.csm.CsmPalette.BONE,
+        com.dsha.sagittarius.csm.CsmPalette.BLOOD
+    ) else intArrayOf(
         accent.startColor,
         accent.midColor,
         accent.endColor,
@@ -109,7 +114,11 @@ class GradientTabView @JvmOverloads constructor(
         iconRect.set(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize)
 
         icon?.let { drawable ->
-            if (selected && shader != null) {
+            if (com.dsha.sagittarius.theme.ThemeManager.isChainsaw) {
+                drawable.setTint(if (selected) com.dsha.sagittarius.csm.CsmPalette.BONE else com.dsha.sagittarius.csm.CsmPalette.STEEL)
+                drawable.bounds = iconRect
+                drawable.draw(canvas)
+            } else if (selected && shader != null) {
                 val layer = canvas.saveLayer(
                     iconRect.left.toFloat(), iconRect.top.toFloat(),
                     iconRect.right.toFloat(), iconRect.bottom.toFloat(),
@@ -147,6 +156,7 @@ class GradientTabView @JvmOverloads constructor(
             } else {
                 textPaint.shader = null
                 textPaint.color = when {
+                    com.dsha.sagittarius.theme.ThemeManager.isChainsaw -> if (selected) com.dsha.sagittarius.csm.CsmPalette.BONE else com.dsha.sagittarius.csm.CsmPalette.STEEL
                     shader != null -> accent.textColor
                     accent.isInk -> Color.parseColor("#F3EBDD")
                     accent.isTransparent -> tokens.textPrimary
@@ -156,7 +166,7 @@ class GradientTabView @JvmOverloads constructor(
             canvas.drawText(label, cx, baseline, textPaint)
         }
 
-        if (selected && shader != null) {
+        if (selected && shader != null && !com.dsha.sagittarius.theme.ThemeManager.isChainsaw) {
             indicatorPaint.shader = shader
             indicatorRect.set(cx - dp(10f), dp(4f).toFloat(), cx + dp(10f), dp(6f).toFloat())
             canvas.drawRoundRect(indicatorRect, dp(2f).toFloat(), dp(2f).toFloat(), indicatorPaint)

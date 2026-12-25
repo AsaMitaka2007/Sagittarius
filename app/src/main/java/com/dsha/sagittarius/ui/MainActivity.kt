@@ -253,10 +253,24 @@ class MainActivity : ThemedActivity() {
             view.setOnClickListener { goToPage(kind) }
         }
         val density = resources.displayMetrics.density
+        val csmTheme = com.dsha.sagittarius.theme.ThemeManager.isChainsaw
         binding.viewPager.setPageTransformer { page, position ->
             val offset = abs(position)
-            page.alpha = 1f - offset * 0.12f
-            page.translationX = position * 10f * density
+            if (csmTheme && com.dsha.sagittarius.csm.Chainsaw.allowsHeavy()) {
+                // 电锯人主题：斜切 + 景深旋转，像翻漫画分镜
+                val p = offset.coerceIn(0f, 1f)
+                val ease = 1f - p * p * p
+                page.alpha = (1f - p * 0.45f).coerceIn(0f, 1f)
+                page.translationX = -position * 18f * density
+                page.translationY = 8f * density * p
+                page.rotationY = -position * 10f
+                page.scaleX = 0.94f + 0.06f * ease
+                page.scaleY = 0.94f + 0.06f * ease
+                page.cameraDistance = 1600f * density
+            } else {
+                page.alpha = 1f - offset * 0.12f
+                page.translationX = position * 10f * density
+            }
         }
         binding.viewPager.registerOnPageChangeCallback(
             object : ViewPager2.OnPageChangeCallback() {

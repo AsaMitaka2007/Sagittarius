@@ -201,6 +201,10 @@ class BubbleAmountView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val diameter = min(width, height).toFloat() - dp(8f)
+        // 电锯人主题：气泡改成墨黑镜面圆盘 + 锯齿环 + 血环，金额文字仍白纸色
+        if (ThemeManager.isChainsaw) {
+            drawCsmBubble(canvas)
+        }
         val cx = width / 2f
         val cy = height / 2f
         val radius = diameter / 2f
@@ -310,6 +314,51 @@ class BubbleAmountView @JvmOverloads constructor(
         }
         isClickable = true
         isFocusable = false
+    }
+
+    private fun drawCsmBubble(canvas: Canvas) {
+        val diameter = min(width, height).toFloat() - dp(8f)
+        val cx = width / 2f
+        val cy = height / 2f
+        val radius = diameter / 2f
+        val csm = com.dsha.sagittarius.csm.CsmPalette
+        // 外焰
+        com.dsha.sagittarius.csm.CsmGlow.radial(canvas, cx, cy, radius * 1.5f, csm.BLOOD, 0.36f)
+        // 镜面墨黑盘
+        fillPaint.shader = RadialGradient(
+            cx - radius * 0.30f, cy - radius * 0.36f, radius * 1.6f,
+            intArrayOf(csm.blend(csm.BONE, csm.INK, 0.35f), csm.blend(csm.BLOOD_DEEP, csm.INK, 0.55f), csm.INK),
+            floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP
+        )
+        canvas.drawCircle(cx, cy, radius, fillPaint)
+        fillPaint.shader = null
+        // 锯齿环
+        val teeth = 16
+        val path = android.graphics.Path()
+        val rot = (System.nanoTime() / 1_000_000_000f) * 0.15f
+        for (i in 0 until teeth * 2) {
+            val a = rot + i * Math.PI.toFloat() / teeth
+            val rr = if (i % 2 == 0) radius * 1.03f else radius * 0.92f
+            val x = cx + kotlin.math.cos(a) * rr
+            val y = cy + kotlin.math.sin(a) * rr
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        borderPaint.shader = null
+        borderPaint.color = csm.BLOOD
+        borderPaint.strokeWidth = 2.6f * density
+        canvas.drawPath(path, borderPaint)
+        // 内血环
+        borderPaint.color = ColorUtils.setAlphaComponent(csm.BONE, 120)
+        borderPaint.strokeWidth = 1.2f * density
+        canvas.drawCircle(cx, cy, radius * 0.86f, borderPaint)
+        // 高光弧
+        borderPaint.color = ColorUtils.setAlphaComponent(csm.PAPER, 200)
+        borderPaint.strokeWidth = radius * 0.055f
+        canvas.drawArc(
+            RectF(cx - radius * 0.6f, cy - radius * 0.68f, cx + radius * 0.6f, cy + radius * 0.46f),
+            204f, 70f, false, borderPaint
+        )
     }
 
     private fun drawLineTags(canvas: Canvas, cx: Float, cy: Float) {

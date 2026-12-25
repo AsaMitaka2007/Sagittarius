@@ -49,6 +49,35 @@ class AddExpenseFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentAddExpenseBinding.inflate(inflater, container, false)
+        if (com.dsha.sagittarius.theme.ThemeManager.isChainsaw) {
+            val content = binding.root as? androidx.core.widget.NestedScrollView
+            val inner = content?.getChildAt(0) as? android.view.ViewGroup
+            if (inner != null) {
+                val header = android.widget.LinearLayout(requireContext()).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                }
+                val kicker = android.widget.TextView(requireContext()).apply {
+                    text = "CSM · 電次 × 三鷹"
+                    textSize = 10f
+                    letterSpacing = 0.22f
+                    setTextColor(com.dsha.sagittarius.csm.CsmPalette.EMBER)
+                }
+                val title = com.dsha.sagittarius.csm.CsmTitleView(requireContext()).apply {
+                    text = "記一筆"
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                }
+                header.addView(kicker)
+                header.addView(title)
+                inner.addView(header, 0)
+            }
+        }
         return binding.root
     }
 
@@ -56,6 +85,7 @@ class AddExpenseFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         repository = (requireActivity().application as SagittariusApp).repository
 
+        hideDecorativeCopy()
         binding.bubbleAmount.doOnAmountChanged {
             binding.bubbleAmount.setError(false)
             updateSaveState()
@@ -356,6 +386,22 @@ class AddExpenseFragment : Fragment() {
                 }
             }
         }
+    }
+
+    /** 电锯人主题：隐藏口号式副标题，让首屏更干净。 */
+    private fun hideDecorativeCopy() {
+        if (!com.dsha.sagittarius.theme.ThemeManager.isChainsaw) return
+        val root = binding.root
+        fun walk(v: android.view.View) {
+            if (v is android.widget.TextView) {
+                val t = v.text?.toString().orEmpty()
+                if (t.contains("轻轻放下") || t.contains("为你") || t.contains("温柔")) v.visibility = android.view.View.GONE
+            }
+            if (v is android.view.ViewGroup) {
+                for (i in 0 until v.childCount) walk(v.getChildAt(i))
+            }
+        }
+        walk(root)
     }
 
     private fun updateSaveState() {

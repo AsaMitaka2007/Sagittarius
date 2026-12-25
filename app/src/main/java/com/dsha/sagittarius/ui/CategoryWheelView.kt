@@ -224,7 +224,7 @@ class CategoryWheelView @JvmOverloads constructor(
             drawBall(canvas, categories[downBallIndex], downBallIndex, dragX, dragY, 255, isDrag = true)
             if (targetIndex in categories.indices) {
                 positionOf(targetIndex)?.let { (x, y) ->
-                    borderPaint.color = tokens.gradientMid
+                    borderPaint.color = if (com.dsha.sagittarius.theme.ThemeManager.isChainsaw) com.dsha.sagittarius.csm.CsmPalette.BLOOD else tokens.gradientMid
                     borderPaint.strokeWidth = 2f * density
                     borderPaint.alpha = 255
                     canvas.drawCircle(x, y, ballRadius() + dp(6f), borderPaint)
@@ -252,15 +252,26 @@ class CategoryWheelView @JvmOverloads constructor(
     ) {
         val radius = if (isDrag) dp(26f) else ballRadius()
         if (x < -radius || x > width + radius || y < -radius || y > height + radius) return
-        val base = CategoryCatalog.defaultColor(context, category)
+        val csm = com.dsha.sagittarius.theme.ThemeManager.isChainsaw
+        val rawBase = CategoryCatalog.defaultColor(context, category)
+        // 电锯人主题：分类球统一成「黑铁 + 血边」的单色系，保留类别差异感
+        val base = if (csm) {
+            val l = android.graphics.Color.luminance(rawBase)
+            when {
+                l > 0.45f -> com.dsha.sagittarius.csm.CsmPalette.blend(com.dsha.sagittarius.csm.CsmPalette.STEEL, com.dsha.sagittarius.csm.CsmPalette.INK, 0.35f)
+                l > 0.25f -> com.dsha.sagittarius.csm.CsmPalette.BLOOD
+                else -> com.dsha.sagittarius.csm.CsmPalette.EMBER
+            }
+        } else rawBase
         val light = ColorUtils.blendARGB(base, Color.WHITE, 0.26f)
-        val dark = ColorUtils.blendARGB(base, Color.BLACK, 0.22f)
+        val dark = ColorUtils.blendARGB(base, Color.BLACK, 0.34f)
         val pressed = index == pressedIndex
         val recorded = recordedAmounts[category.id] ?: 0L
         val selected = category.id == selectedCategoryId
 
         if (selected) {
-            borderPaint.color = ColorUtils.setAlphaComponent(tokens.gradientStart, 210)
+            val ring = if (csm) com.dsha.sagittarius.csm.CsmPalette.BLOOD else tokens.gradientStart
+            borderPaint.color = ColorUtils.setAlphaComponent(ring, 210)
             borderPaint.strokeWidth = 4f * density
             borderPaint.alpha = alpha
             canvas.drawCircle(x, y, radius + dp(7f), borderPaint)
@@ -272,7 +283,8 @@ class CategoryWheelView @JvmOverloads constructor(
             canvas.drawCircle(x, y, radius + dp(5f), borderPaint)
         }
         if (pressed || isDrag) {
-            borderPaint.color = ColorUtils.setAlphaComponent(tokens.gradientStart, 180)
+            val ring = if (csm) com.dsha.sagittarius.csm.CsmPalette.EMBER else tokens.gradientStart
+            borderPaint.color = ColorUtils.setAlphaComponent(ring, 180)
             borderPaint.strokeWidth = 4f * density
             borderPaint.alpha = alpha
             canvas.drawCircle(x, y, radius + dp(3f), borderPaint)

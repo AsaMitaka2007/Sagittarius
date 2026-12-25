@@ -47,6 +47,20 @@ class CsmBackdropView(context: Context) : View(context) {
     private val path = Path()
     private var grade: Bitmap? = null
     private var gradeCanvas: Canvas? = null
+    private var grainTile: Bitmap? = null
+
+    private fun buildGrain(): Bitmap {
+        val size = 64
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val rnd = java.util.Random(7)
+        val pixels = IntArray(size * size)
+        for (i in pixels.indices) {
+            val v = rnd.nextInt(255)
+            pixels[i] = Color.argb(18 + rnd.nextInt(22), v, v, v)
+        }
+        bmp.setPixels(pixels, 0, size, 0, 0, size, size)
+        return bmp
+    }
 
     init {
         isClickable = false
@@ -120,27 +134,36 @@ class CsmBackdropView(context: Context) : View(context) {
         )
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
         paint.shader = null
-        // 剧画式斜切带：两条大角度黑红带
-        softPaint.color = CsmPalette.withAlpha(CsmPalette.BLOOD_DEEP, 46)
-        c.save()
-        c.rotate(-24f, w / 2f, h / 2f)
-        c.drawRect(-w * 0.4f, h * 0.30f, w * 1.4f, h * 0.34f, softPaint)
-        c.drawRect(-w * 0.4f, h * 0.72f, w * 1.4f, h * 0.745f, softPaint)
-        c.restore()
-        // 纸纹颗粒
-        paint.alpha = 26
-        val rnd = java.util.Random(7)
-        var y = 0f
-        while (y < h) {
-            var x = 0f
-            while (x < w) {
-                paint.color = if (rnd.nextBoolean()) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
-                c.drawRect(x, y, x + 2f, y + 2f, paint)
-                x += 4f
+        // 剧画式斜切带：两条细长的斜向血带（用 Path + 渐变，不再旋转矩形以免出现左侧整块色栏）
+        softPaint.color = CsmPalette.withAlpha(CsmPalette.BLOOD_DEEP, 40)
+        val band = Path()
+        band.moveTo(-w * 0.15f, h * 0.26f)
+        band.lineTo(w * 1.15f, h * -0.02f)
+        band.lineTo(w * 1.15f, h * 0.02f)
+        band.lineTo(-w * 0.15f, h * 0.30f)
+        band.close()
+        c.drawPath(band, softPaint)
+        val band2 = Path()
+        band2.moveTo(-w * 0.15f, h * 0.86f)
+        band2.lineTo(w * 1.15f, h * 0.58f)
+        band2.lineTo(w * 1.15f, h * 0.615f)
+        band2.lineTo(-w * 0.15f, h * 0.90f)
+        band2.close()
+        c.drawPath(band2, softPaint)
+        // 纸纹颗粒：用 64px 噪点贴图平铺，避免 0.5 缩放后变成色块
+        val grain = grainTile ?: buildGrain().also { grainTile = it }
+        val gp = Paint(Paint.ANTI_ALIAS_FLAG)
+        gp.alpha = 34
+        var gy = 0f
+        while (gy < h) {
+            var gx = 0f
+            while (gx < w) {
+                c.drawBitmap(grain, gx, gy, gp)
+                gx += grain.width
             }
-            y += 4f
+            gy += grain.height
         }
-        paint.alpha = 255
+        gp.alpha = 255
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -169,6 +192,12 @@ class CsmBackdropView(context: Context) : View(context) {
         canvas.drawRect(0f, scan, w.toFloat(), scan + 1.5f * density, softPaint)
     }
 
+    private val portraitClip = Path()
+    private val portraitRect = android.graphics.RectF()
+    private val portraitShaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isDither = true }
+    private val portraitLayer = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val fadeRect = android.graphics.RectF()
+
     private fun drawPortrait(
         canvas: Canvas,
         bmp: Bitmap?,
@@ -183,15 +212,28 @@ class CsmBackdropView(context: Context) : View(context) {
         val height = width * b.height / b.width
         val y = top + sin(drift * 0.6f) * height * 0.012f
         val x = cx + sin(drift * 0.3f) * width * 0.02f
-        paint.reset()
-        paint.isAntiAlias = true
-        paint.alpha = (alpha * 255f).toInt().coerceIn(0, 255)
+        // 圆角裁切 + 底部渐隐，避免贴图直角生硬
+        portraitRect.set(x - width / 2f, y, x + width / 2f, y + height)
+        portraitClip.reset()
+        portraitClip.addRoundRect(portraitRect, width * 0.14f, width * 0.14f, Path.Direction.CW)
         val save = canvas.save()
+        canvas.clipPath(portraitClip)
         canvas.translate(x, y)
         canvas.scale(if (flip) -1f else 1f, 1f)
-        canvas.drawBitmap(b, null, android.graphics.RectF(-width / 2f, 0f, width / 2f, height), paint)
+        portraitLayer.alpha = (alpha * 255f).toInt().coerceIn(0, 255)
+        canvas.drawBitmap(b, null, android.graphics.RectF(-width / 2f, 0f, width / 2f, height), portraitLayer)
+        // 底部渐隐：在图片上叠一层墨黑渐变
+        canvas.scale(if (flip) -1f else 1f, 1f)
+        fadeRect.set(x - width / 2f, y + height * 0.50f, x + width / 2f, y + height)
+        portraitShaderPaint.shader = android.graphics.LinearGradient(
+            0f, y + height * 0.50f, 0f, y + height,
+            intArrayOf(CsmPalette.withAlpha(CsmPalette.INK, 0), CsmPalette.withAlpha(CsmPalette.INK, 240)),
+            floatArrayOf(0f, 1f), Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(fadeRect, portraitShaderPaint)
+        portraitShaderPaint.shader = null
         canvas.restoreToCount(save)
-        paint.alpha = 255
+        portraitLayer.alpha = 255
     }
 
     private fun drawGear(canvas: Canvas, cx: Float, cy: Float, r: Float, angle: Float, alpha: Float) {
