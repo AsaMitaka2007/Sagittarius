@@ -38,15 +38,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: 构建 Debug APK
-        run: ./gradlew :app:assembleDebug --console=plain
+        run: ./gradlew :app:assembleStandardDebug :app:assembleChainsawDebug --console=plain
 
       - name: 运行单元测试
-        run: ./gradlew :app:testDebugUnitTest --console=plain
+        run: ./gradlew :app:testStandardDebugUnitTest :app:testChainsawDebugUnitTest --console=plain
 
       - name: 上传测试报告
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-results
-          path: app/build/test-results/testDebugUnitTest/
+          path: app/build/test-results/
           if-no-files-found: ignore
